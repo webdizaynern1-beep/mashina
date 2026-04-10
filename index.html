@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AvtoHisob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+
+    <style>:root {
+  --bg: #ffffff;
+  --text: #2d2d2d;
+  --muted: #6b6b6b;
+  --accent: #00a3ff;
+  --success: #52a47f;
+  --danger: #e85d5d;
+  --radius: 20px;
+  --shadow: 0 8px 28px rgba(45, 45, 45, 0.08);
+  --shadow-sm: 0 4px 14px rgba(45, 45, 45, 0.06);
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 18px calc(var(--nav-h) + var(--safe-b) + 24px);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-sm {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 163, 255, 0.28);
+}
+
+.btn-ghost {
+  background: rgba(45, 45, 45, 0.06);
+  color: var(--text);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.input,
+.select {
+  width: 100%;
+  border: 1px solid rgba(45, 45, 45, 0.12);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fff;
+  outline: none;
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 163, 255, 0.15);
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 10px 0 6px;
+}
+
+.label:first-child {
+  margin-top: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip-selling {
+  background: rgba(0, 163, 255, 0.12);
+  color: var(--accent);
+}
+
+.chip-sold {
+  background: rgba(82, 164, 127, 0.15);
+  color: var(--success);
+}
+
+.chip-expense {
+  background: rgba(192, 57, 43, 0.12);
+  color: #c0392b;
+}
+
+.empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--muted);
+}
+
+/* Dashboard */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  padding: 16px;
+}
+
+.stat-card .k {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-card .v {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.stat-card .v.accent {
+  color: var(--accent);
+}
+
+.stat-card .hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* News */
+.news {
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.news-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.news-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.news-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.news-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(45, 45, 45, 0.15);
+  cursor: pointer;
+}
+
+.news-dot.on {
+  background: var(--accent);
+}
+
+.news-slide h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.news-slide p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Activities */
+.section-h {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.act-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.act-li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(45, 45, 45, 0.06);
+}
+
+.act-li:last-child {
+  border-bottom: none;
+}
+
+.act-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.act-dot.car {
+  background: var(--accent);
+}
+
+.act-dot.tx {
+  background: var(--success);
+}
+
+.act-t {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.act-s {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.act-amt {
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.act-amt.income {
+  color: var(--success);
+}
+
+.act-amt.expense {
+  color: #c0392b;
+}
+
+.act-time {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Cars list */
+.toolbar {
+  padding: 12px;
+  margin-bottom: 14px;
+  background: #fff;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  border: 1px solid rgba(45, 45, 45, 0.12);
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.filter-btn.on {
+  border-color: rgba(0, 163, 255, 0.4);
+  color: var(--accent);
+  background: rgba(0, 163, 255, 0.06);
+}
+
+.car-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.car-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.car-thumb {
+  width: 88px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(45, 45, 45, 0.06);
+}
+
+.car-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.car-ph {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px;
+}
+
+.car-model {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.car-plate {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Detail */
+.back-row {
+  margin-bottom: 12px;
+}
+
+.dl-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(45, 45, 45, 0.06);
+}
+
+.dl-row:last-child {
+  border-bottom: none;
+}
+
+.dl-row dt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dl-row dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: right;
+}
+
+.dl-row.highlight dt,
+.dl-row.highlight dd {
+  color: var(--success);
+}
+
+.hero-img {
+  height: 180px;
+  background: rgba(45, 45, 45, 0.06);
+}
+
+.hero-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.block {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.block-h {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.formula {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* History */
+.hist-item {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.hist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.hist-amt {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.hist-amt.income {
+  color: var(--success);
+}
+
+.hist-amt.expense {
+  color: #c0392b;
+}
+
+.hist-desc {
+  margin: 10px 0 6px;
+  font-size: 14px;
+}
+
+.hist-time {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hist-del {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--safe-b));
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  z-index: 40;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(0, 163, 255, 0.08);
+}
+
+.fab {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  border: none;
+  margin: 0 6px;
+  background: linear-gradient(145deg, var(--accent), #0088d4);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 163, 255, 0.35);
+  transform: translateY(-14px);
+}
+
+.fab svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nav-ico {
+  width: 22px;
+  height: 22px;
+}
+
+/* Modal */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 45, 45, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.modal-back.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: min(88dvh, 720px);
+  overflow: auto;
+  padding: 16px 18px 22px;
+  background: #fff;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 540px) {
+  .modal-back {
+    align-items: center;
+  }
+
+  .modal {
+    border-radius: var(--radius);
+  }
+}
+
+.modal-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-h h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tab {
+  border: 1px solid rgba(45, 45, 45, 0.1);
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.tab.on {
+  border-color: rgba(0, 163, 255, 0.35);
+  color: var(--accent);
+  background: rgba(0, 163, 255, 0.06);
+}
+
+.form-err {
+  color: #c0392b;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.search-btn {
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+</style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="top-bar">
+          <div>
+            <h1 class="page-title">AvtoHisob</h1>
+            <p class="muted" style="margin: 0">Savdo va hisob-kitob</p>
+          </div>
+          <button type="button" class="btn btn-ghost search-btn" id="btn-dash-search" aria-label="Qidiruv">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" stroke-linecap="round" />
+            </svg>
+            Qidiruv
+          </button>
+        </div>
+        <div class="stats-grid">
+          <article class="card stat-card">
+            <p class="k">Jami sof foyda</p>
+            <p class="v" id="stat-profit">—</p>
+            <p class="hint">Sotilgan mashinalar bo‘yicha</p>
+          </article>
+          <article class="card stat-card">
+            <p class="k">Sotilgan mashinalar</p>
+            <p class="v accent" id="stat-sold">0</p>
+            <p class="hint">Sotilmoqdagi: <span id="stat-selling">0</span></p>
+          </article>
+        </div>
+        <div class="card news" id="news-box">
+          <div class="news-head">
+            <span class="news-tag">Yangiliklar</span>
+            <div class="news-dots" id="news-dots"></div>
+          </div>
+          <div class="news-slide" id="news-slide"></div>
+        </div>
+        <h2 class="section-h">Oxirgi harakatlar</h2>
+        <ul class="card act-list" id="act-list"></ul>
+        <p class="empty hidden" id="act-empty">Hozircha harakatlar yo‘q</p>
+      </section>
+
+      <!-- Cars -->
+      <section id="view-cars" class="view">
+        <h1 class="page-title">Mashinalar</h1>
+        <p class="muted">Status va qidiruv bo‘yicha filtrlash</p>
+        <div class="toolbar card-sm">
+          <input
+            id="car-q"
+            class="input"
+            type="search"
+            placeholder="Model yoki davlat raqami..."
+            autocomplete="off"
+          />
+          <div class="filters">
+            <button type="button" class="filter-btn on" data-status="">Hammasi</button>
+            <button type="button" class="filter-btn" data-status="selling">Sotilmoqda</button>
+            <button type="button" class="filter-btn" data-status="sold">Sotildi</button>
+          </div>
+        </div>
+        <ul class="car-list" id="car-list"></ul>
+        <p class="empty hidden" id="car-empty">Mashinalar topilmadi</p>
+      </section>
+
+      <!-- Detail -->
+      <section id="view-detail" class="view">
+        <div class="back-row">
+          <button type="button" class="btn btn-ghost" id="btn-detail-back">← Orqaga</button>
+        </div>
+        <div id="detail-content"></div>
+      </section>
+
+      <!-- History -->
+      <section id="view-history" class="view">
+        <h1 class="page-title">Tarix</h1>
+        <p class="muted">Barcha operatsiyalar — vaqt bo‘yicha</p>
+        <div id="hist-list"></div>
+        <p class="empty hidden" id="hist-empty">Operatsiyalar yo‘q</p>
+      </section>
+
+      <!-- Profile -->
+      <section id="view-profile" class="view">
+        <h1 class="page-title">Profil</h1>
+        <p class="muted">Sozlamalar va hisobotlar</p>
+        <div class="card block">
+          <h2 class="block-h">Foydalanuvchi</h2>
+          <label class="label">Ism (mahalliy)</label>
+          <input id="prof-name" class="input" type="text" placeholder="Masalan: Sardor" />
+          <label class="label">Telefon</label>
+          <input id="prof-phone" class="input" type="tel" placeholder="+998..." />
+          <button type="button" class="btn btn-primary btn-block" id="btn-save-profile">
+            Sozlamalarni saqlash
+          </button>
+          <p class="hint">Bu ma’lumotlar faqat ushbu brauzerda saqlanadi.</p>
+        </div>
+        <div class="card block">
+          <h2 class="block-h">Hisobot (PDF)</h2>
+          <p class="muted" style="margin-bottom: 10px">
+            Jami sof foyda, sotilgan mashinalar va operatsiyalar qisqacha hisobot.
+          </p>
+          <button type="button" class="btn btn-success btn-block" id="btn-pdf">PDF yuklab olish</button>
+          <p class="form-err hidden" id="pdf-err"></p>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Asosiy navigatsiya">
+      <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path
+            d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Bosh sahifa</span>
+      </button>
+      <button type="button" class="nav-item" data-view="cars">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path
+            d="M4 13l1.5-4h13L20 13M6 17h12M7 17v2M17 17v2M5 13h14v3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-3Z"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Mashinalar</span>
+      </button>
+      <button type="button" class="fab" id="fab-add" aria-label="Qo‘shish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      <button type="button" class="nav-item" data-view="history">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6l4 2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Tarix</span>
+      </button>
+      <button type="button" class="nav-item" data-view="profile">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="9" r="4" />
+          <path d="M6 19c1.2-3 3.5-4 6-4s4.8 1 6 4" stroke-linecap="round" />
+        </svg>
+        <span>Profil</span>
+      </button>
+    </nav>
+
+    <!-- Universal add modal -->
+    <div class="modal-back hidden" id="modal-add" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+        <div class="modal-h">
+          <h2 id="modal-title">Universal qo‘shish</h2>
+          <button type="button" class="btn btn-ghost" id="modal-close" style="padding: 8px 12px; font-size: 13px">
+            Yopish
+          </button>
+        </div>
+        <div class="tabs" id="modal-tabs">
+          <button type="button" class="tab on" data-tab="car">Mashina</button>
+          <button type="button" class="tab" data-tab="income">Kirim</button>
+          <button type="button" class="tab" data-tab="expense">Chiqim</button>
+        </div>
+        <form id="form-car" class="modal-form">
+          <label class="label">Model</label>
+          <input name="model" class="input" required />
+          <label class="label">Davlat raqami</label>
+          <input name="plate" class="input" required style="text-transform: uppercase" />
+          <label class="label">Olingan narx (UZS)</label>
+          <input name="buyPrice" class="input" type="number" min="0" value="0" required />
+          <label class="label">Sotilish narxi (UZS)</label>
+          <input name="sellPrice" class="input" type="number" min="0" value="0" />
+          <label class="label">Xarajatlar jami (UZS)</label>
+          <input name="costs" class="input" type="number" min="0" value="0" />
+          <label class="label">Holat</label>
+          <select name="status" class="select input">
+            <option value="selling">Sotilmoqda</option>
+            <option value="sold">Sotildi</option>
+          </select>
+          <label class="label">Olingan sana</label>
+          <input name="buyDate" class="input" type="date" required />
+          <label class="label">Sotilgan sana</label>
+          <input name="sellDate" class="input" type="date" />
+          <label class="label">Sotuvchi telefon</label>
+          <input name="sellerPhone" class="input" type="tel" placeholder="+998..." />
+          <label class="label">Oluvchi telefon</label>
+          <input name="buyerPhone" class="input" type="tel" placeholder="+998..." />
+          <label class="label">Rasm (ixtiyoriy)</label>
+          <input name="images" class="input" type="file" accept="image/*" multiple />
+          <p class="form-err hidden" id="form-car-err"></p>
+          <button type="submit" class="btn btn-primary btn-block">Saqlash</button>
+        </form>
+        <form id="form-income" class="modal-form hidden">
+          <label class="label">Summa (UZS)</label>
+          <input name="amount" class="input" type="number" min="0" required />
+          <label class="label">Sana va vaqt</label>
+          <input name="date" class="input" type="datetime-local" required />
+          <label class="label">Izoh</label>
+          <textarea name="description" class="input" rows="3"></textarea>
+          <label class="label">Bog‘langan mashina (ixtiyoriy)</label>
+          <select name="carId" class="select input" id="tx-car-select"></select>
+          <p class="form-err hidden" id="form-inc-err"></p>
+          <button type="submit" class="btn btn-primary btn-block">Kirimni saqlash</button>
+        </form>
+        <form id="form-expense" class="modal-form hidden">
+          <label class="label">Summa (UZS)</label>
+          <input name="amount" class="input" type="number" min="0" required />
+          <label class="label">Sana va vaqt</label>
+          <input name="date" class="input" type="datetime-local" required />
+          <label class="label">Izoh</label>
+          <textarea name="description" class="input" rows="3"></textarea>
+          <label class="label">Bog‘langan mashina (ixtiyoriy)</label>
+          <select name="carId" class="select input" id="tx-car-select-2"></select>
+          <p class="form-err hidden" id="form-exp-err"></p>
+          <button type="submit" class="btn btn-primary btn-block">Chiqimni saqlash</button>
+        </form>
+      </div>
+    </div>
+
+    <script>const LS_CARS = "avtohisob_cars";
+const LS_TXS = "avtohisob_txs";
+const LS_PROFILE = "avtohisob_profile";
+
+const newsItems = [
+  {
+    title: "AvtoHisob (offline)",
+    text: "Ma’lumotlar brauzeringizda saqlanadi. Sof foyda: sotilgan narx − (olingan narx + xarajatlar).",
+  },
+  {
+    title: "Tezkor qidiruv",
+    text: "Mashinalar bo‘limida model yoki davlat raqami bo‘yicha qidiring.",
+  },
+  {
+    title: "PDF hisobot",
+    text: "Profildan jamlanma hisobotni PDF ko‘rinishida yuklab oling.",
+  },
+];
+
+function uid() {
+  return crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
+}
+
+function loadJson(key, fallback) {
+  try {
+    const s = localStorage.getItem(key);
+    return s ? JSON.parse(s) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getCars() {
+  return loadJson(LS_CARS, []);
+}
+
+function setCars(arr) {
+  saveJson(LS_CARS, arr);
+}
+
+function getTxs() {
+  return loadJson(LS_TXS, []);
+}
+
+function setTxs(arr) {
+  saveJson(LS_TXS, arr);
+}
+
+const uzs = new Intl.NumberFormat("uz-UZ", {
+  style: "currency",
+  currency: "UZS",
+  maximumFractionDigits: 0,
+});
+
+function formatUZS(n) {
+  if (n == null || Number.isNaN(Number(n))) return "—";
+  return uzs.format(Number(n));
+}
+
+function formatDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return new Intl.DateTimeFormat("uz-UZ", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(dt);
+}
+
+function formatDateTime(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return new Intl.DateTimeFormat("uz-UZ", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(dt);
+}
+
+function netProfitCar(c) {
+  if (c.status !== "sold" || c.sellPrice == null) return null;
+  return Number(c.sellPrice) - Number(c.buyPrice) - Number(c.costs || 0);
+}
+
+function computeStats() {
+  const cars = getCars();
+  const sold = cars.filter((c) => c.status === "sold");
+  const totalProfit = sold.reduce((s, c) => s + (netProfitCar(c) || 0), 0);
+  return {
+    totalProfit,
+    soldCount: sold.length,
+    sellingCount: cars.filter((c) => c.status === "selling").length,
+  };
+}
+
+function buildActivities(limit = 12) {
+  const cars = [...getCars()].sort(
+    (a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0)
+  );
+  const txs = [...getTxs()].sort(
+    (a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)
+  );
+
+  const carActs = cars.slice(0, limit).map((c) => ({
+    kind: "car",
+    at: c.updatedAt || c.createdAt || Date.now(),
+    title: c.status === "sold" ? `Sotildi: ${c.model} (${c.plate})` : `Yangilandi: ${c.model} (${c.plate})`,
+    subtitle: c.status === "sold" ? "Holat: Sotildi" : "Holat: Sotilmoqda",
+  }));
+
+  const txActs = txs.slice(0, limit).map((t) => ({
+    kind: "tx",
+    at: t.date || t.createdAt || Date.now(),
+    title: t.type === "income" ? "Kirim" : "Chiqim",
+    subtitle: t.description || (t.type === "income" ? "Daromad" : "Xarajat"),
+    amount: t.amount,
+    txType: t.type,
+  }));
+
+  return [...carActs, ...txActs]
+    .sort((a, b) => new Date(b.at) - new Date(a.at))
+    .slice(0, limit);
+}
+
+/* ---------- Routing ---------- */
+let currentView = "dashboard";
+let detailCarId = null;
+let carFilterStatus = "";
+let newsIndex = 0;
+let newsTimer = null;
+
+function $(sel) {
+  return document.querySelector(sel);
+}
+
+function $all(sel) {
+  return [...document.querySelectorAll(sel)];
+}
+
+function showView(name) {
+  currentView = name;
+  $all(".view").forEach((v) => v.classList.remove("active"));
+  const map = {
+    dashboard: "#view-dashboard",
+    cars: "#view-cars",
+    detail: "#view-detail",
+    history: "#view-history",
+    profile: "#view-profile",
+  };
+  $(map[name])?.classList.add("active");
+
+  $all(".nav-item").forEach((b) => {
+    const v = b.dataset.view;
+    const isDash = v === "dashboard" && name === "dashboard";
+    const isCars = v === "cars" && name === "cars";
+    const isHist = v === "history" && name === "history";
+    const isProf = v === "profile" && name === "profile";
+    b.classList.toggle("active", isDash || isCars || isHist || isProf);
+    if (isDash) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+
+  if (name === "dashboard") renderDashboard();
+  if (name === "cars") renderCars();
+  if (name === "detail") renderDetail();
+  if (name === "history") renderHistory();
+  if (name === "profile") renderProfile();
+}
+
+function openDetail(id) {
+  detailCarId = id;
+  showView("detail");
+}
+
+/* ---------- Render ---------- */
+function renderDashboard() {
+  const st = computeStats();
+  $("#stat-profit").textContent = formatUZS(st.totalProfit);
+  $("#stat-sold").textContent = String(st.soldCount);
+  $("#stat-selling").textContent = String(st.sellingCount);
+
+  const acts = buildActivities(12);
+  const list = $("#act-list");
+  const empty = $("#act-empty");
+  list.innerHTML = "";
+  if (!acts.length) {
+    list.classList.add("hidden");
+    empty.classList.remove("hidden");
+  } else {
+    list.classList.remove("hidden");
+    empty.classList.add("hidden");
+    acts.forEach((a) => {
+      const li = document.createElement("li");
+      li.className = "act-li";
+      const dotClass = a.kind === "car" ? "car" : "tx";
+      const amt =
+        a.amount != null
+          ? `<p class="act-amt ${a.txType}">${a.txType === "income" ? "+" : "−"}${formatUZS(a.amount)}</p>`
+          : "";
+      li.innerHTML = `
+        <div class="act-dot ${dotClass}"></div>
+        <div>
+          <p class="act-t">${escapeHtml(a.title)}</p>
+          <p class="act-s">${escapeHtml(a.subtitle)}</p>
+          ${amt}
+          <p class="act-time">${formatDateTime(a.at)}</p>
+        </div>`;
+      list.appendChild(li);
+    });
+  }
+}
+
+function escapeHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function filterCars(cars, q, status) {
+  let out = cars;
+  if (status === "selling" || status === "sold") out = out.filter((c) => c.status === status);
+  if (q && q.trim()) {
+    const rx = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    out = out.filter((c) => rx.test(c.model) || rx.test(c.plate));
+  }
+  return out.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+}
+
+function renderCars() {
+  const q = $("#car-q").value || "";
+  const cars = filterCars(getCars(), q, carFilterStatus);
+  const list = $("#car-list");
+  const empty = $("#car-empty");
+  list.innerHTML = "";
+  if (!cars.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  cars.forEach((c) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <a href="#" class="card car-item" data-id="${c.id}">
+        <div class="car-thumb">
+          ${c.images?.[0] ? `<img src="${c.images[0]}" alt="">` : `<div class="car-ph">Rasm yo‘q</div>`}
+        </div>
+        <div>
+          <p class="car-model">${escapeHtml(c.model)}</p>
+          <p class="car-plate">${escapeHtml(c.plate)}</p>
+          <span class="chip ${c.status === "sold" ? "chip-sold" : "chip-selling"}">
+            ${c.status === "sold" ? "Sotildi" : "Sotilmoqda"}
+          </span>
+        </div>
+      </a>`;
+    const a = li.querySelector("a");
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDetail(c.id);
+    });
+    list.appendChild(li);
+  });
+}
+
+function renderDetail() {
+  const box = $("#detail-content");
+  const cars = getCars();
+  const c = cars.find((x) => x.id === detailCarId);
+  if (!c) {
+    box.innerHTML = `<p class="empty">Mashina topilmadi</p>`;
+    return;
+  }
+  const profit =
+    c.status === "sold" ? formatUZS(Number(c.sellPrice) - Number(c.buyPrice) - Number(c.costs || 0)) : "Sotilgandan keyin";
+  const img = c.images?.[0]
+    ? `<img src="${c.images[0]}" alt="">`
+    : `<div class="hero-ph" style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">Rasm yo‘q</div>`;
+
+  box.innerHTML = `
+    <div class="card" style="overflow:hidden;margin-bottom:12px">
+      <div class="hero-img">${img}</div>
+      <div style="padding:14px 16px 16px">
+        <h1 class="page-title" style="font-size:20px;margin:0">${escapeHtml(c.model)}</h1>
+        <p class="car-plate" style="margin-top:4px">${escapeHtml(c.plate)}</p>
+        <span class="chip ${c.status === "sold" ? "chip-sold" : "chip-selling"}">
+          ${c.status === "sold" ? "Sotildi" : "Sotilmoqda"}
+        </span>
+      </div>
+    </div>
+    <div class="card block">
+      <h2 class="block-h">Narxlar va foyda</h2>
+      <dl style="margin:0">
+        <div class="dl-row"><dt>Olingan narx</dt><dd>${formatUZS(c.buyPrice)}</dd></div>
+        <div class="dl-row"><dt>Sotilish narxi</dt><dd>${formatUZS(c.sellPrice)}</dd></div>
+        <div class="dl-row"><dt>Xarajatlar jami</dt><dd>${formatUZS(c.costs)}</dd></div>
+        <div class="dl-row highlight"><dt>Sof foyda</dt><dd>${profit}</dd></div>
+      </dl>
+      <p class="formula">Sof foyda = Sotilgan narx − (Olingan narx + xarajatlar)</p>
+    </div>
+    <div class="card block">
+      <h2 class="block-h">Sanalar va kontaktlar</h2>
+      <dl style="margin:0">
+        <div class="dl-row"><dt>Olingan sana</dt><dd>${formatDate(c.buyDate)}</dd></div>
+        <div class="dl-row"><dt>Sotilgan sana</dt><dd>${formatDate(c.sellDate)}</dd></div>
+        <div class="dl-row"><dt>Sotuvchi telefon</dt><dd>${escapeHtml(c.sellerPhone || "—")}</dd></div>
+        <div class="dl-row"><dt>Oluvchi telefon</dt><dd>${escapeHtml(c.buyerPhone || "—")}</dd></div>
+      </dl>
+    </div>
+    <div class="actions" id="detail-actions">
+      <button type="button" class="btn btn-ghost" id="btn-toggle-edit">Tahrirlash</button>
+      ${
+        c.status === "selling"
+          ? `<button type="button" class="btn btn-success" id="btn-sold">Sotildi deb belgilash</button>`
+          : `<button type="button" class="btn btn-ghost" id="btn-selling">Qayta sotilmoqda</button>`
+      }
+      <button type="button" class="btn btn-danger" id="btn-del-car">O‘chirish</button>
+    </div>
+    <div class="card block hidden" id="detail-edit">
+      <h2 class="block-h">Tahrirlash</h2>
+      <form id="form-edit-car">
+        <label class="label">Model</label>
+        <input name="model" class="input" value="${escapeAttr(c.model)}" required />
+        <label class="label">Davlat raqami</label>
+        <input name="plate" class="input" value="${escapeAttr(c.plate)}" required style="text-transform:uppercase" />
+        <label class="label">Olingan narx (UZS)</label>
+        <input name="buyPrice" class="input" type="number" min="0" value="${c.buyPrice}" required />
+        <label class="label">Sotilish narxi (UZS)</label>
+        <input name="sellPrice" class="input" type="number" min="0" value="${c.sellPrice || 0}" />
+        <label class="label">Xarajatlar (UZS)</label>
+        <input name="costs" class="input" type="number" min="0" value="${c.costs || 0}" />
+        <label class="label">Holat</label>
+        <select name="status" class="select input">
+          <option value="selling" ${c.status === "selling" ? "selected" : ""}>Sotilmoqda</option>
+          <option value="sold" ${c.status === "sold" ? "selected" : ""}>Sotildi</option>
+        </select>
+        <label class="label">Olingan sana</label>
+        <input name="buyDate" class="input" type="date" value="${toDateInput(c.buyDate)}" required />
+        <label class="label">Sotilgan sana</label>
+        <input name="sellDate" class="input" type="date" value="${c.sellDate ? toDateInput(c.sellDate) : ""}" />
+        <label class="label">Sotuvchi telefon</label>
+        <input name="sellerPhone" class="input" type="tel" value="${escapeAttr(c.sellerPhone || "")}" />
+        <label class="label">Oluvchi telefon</label>
+        <input name="buyerPhone" class="input" type="tel" value="${escapeAttr(c.buyerPhone || "")}" />
+        <label class="label">Yangi rasmlar (ixtiyoriy)</label>
+        <input name="newImages" class="input" type="file" accept="image/*" multiple />
+        <button type="submit" class="btn btn-primary btn-block">Saqlash</button>
+      </form>
+    </div>`;
+
+  const editWrap = $("#detail-edit");
+  $("#btn-toggle-edit").addEventListener("click", () => {
+    const on = !editWrap.classList.contains("hidden");
+    editWrap.classList.toggle("hidden", on);
+    $("#btn-toggle-edit").textContent = on ? "Tahrirlash" : "Tahrirni yopish";
+  });
+
+  $("#btn-sold")?.addEventListener("click", () => {
+    patchCar(c.id, { status: "sold", sellDate: new Date().toISOString() });
+    renderDetail();
+    flash();
+  });
+  $("#btn-selling")?.addEventListener("click", () => {
+    patchCar(c.id, { status: "selling", sellDate: null });
+    renderDetail();
+    flash();
+  });
+  $("#btn-del-car").addEventListener("click", () => {
+    if (!confirm("Mashinani o‘chirishni tasdiqlaysizmi?")) return;
+    deleteCarById(c.id);
+    showView("cars");
+  });
+
+  $("#form-edit-car").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const newFiles = e.target.querySelector('[name="newImages"]').files;
+    let extra = [];
+    if (newFiles?.length) extra = await readFilesAsDataUrl(newFiles);
+    patchCar(c.id, {
+      model: fd.get("model"),
+      plate: String(fd.get("plate")).toUpperCase(),
+      buyPrice: Number(fd.get("buyPrice")),
+      sellPrice: Number(fd.get("sellPrice")),
+      costs: Number(fd.get("costs")),
+      status: fd.get("status"),
+      buyDate: fd.get("buyDate"),
+      sellDate: fd.get("sellDate") || null,
+      sellerPhone: fd.get("sellerPhone"),
+      buyerPhone: fd.get("buyerPhone"),
+      images: [...(c.images || []), ...extra],
+    });
+    editWrap.classList.add("hidden");
+    $("#btn-toggle-edit").textContent = "Tahrirlash";
+    renderDetail();
+    flash();
+  });
+}
+
+function escapeAttr(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
+}
+
+function toDateInput(d) {
+  if (!d) return "";
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return "";
+  return x.toISOString().slice(0, 10);
+}
+
+function patchCar(id, partial) {
+  const cars = getCars();
+  const i = cars.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  cars[i] = {
+    ...cars[i],
+    ...partial,
+    updatedAt: new Date().toISOString(),
+  };
+  setCars(cars);
+}
+
+function deleteCarById(id) {
+  setCars(getCars().filter((c) => c.id !== id));
+  setTxs(getTxs().filter((t) => t.carId !== id));
+}
+
+function renderHistory() {
+  const box = $("#hist-list");
+  const empty = $("#hist-empty");
+  const txs = [...getTxs()].sort((a, b) => new Date(b.date) - new Date(a.date));
+  box.innerHTML = "";
+  if (!txs.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  const cars = getCars();
+  txs.forEach((t) => {
+    const car = t.carId ? cars.find((c) => c.id === t.carId) : null;
+    const el = document.createElement("div");
+    el.className = "card hist-item";
+    el.innerHTML = `
+      <button type="button" class="hist-del" data-id="${t.id}">O‘chirish</button>
+      <div class="hist-row">
+        <span class="chip ${t.type === "income" ? "chip-selling" : "chip-expense"}">
+          ${t.type === "income" ? "Kirim" : "Chiqim"}
+        </span>
+        <span class="hist-amt ${t.type}">${t.type === "income" ? "+" : "−"}${formatUZS(t.amount)}</span>
+      </div>
+      <p class="hist-desc">${escapeHtml(t.description || "—")}</p>
+      ${
+        car
+          ? `<p class="muted" style="margin:0 0 6px;font-size:13px"><a href="#" data-car="${car.id}">${escapeHtml(
+              car.model
+            )} · ${escapeHtml(car.plate)}</a></p>`
+          : ""
+      }
+      <p class="hist-time">${formatDateTime(t.date)}</p>`;
+    el.querySelector(".hist-del").addEventListener("click", () => {
+      if (!confirm("Operatsiyani o‘chirishni tasdiqlaysizmi?")) return;
+      setTxs(getTxs().filter((x) => x.id !== t.id));
+      renderHistory();
+      flash();
+    });
+    const link = el.querySelector("[data-car]");
+    link?.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDetail(link.dataset.car);
+    });
+    box.appendChild(el);
+  });
+}
+
+function renderProfile() {
+  const p = loadJson(LS_PROFILE, {});
+  $("#prof-name").value = p.name || "";
+  $("#prof-phone").value = p.phone || "";
+}
+
+function flash() {
+  if (currentView === "dashboard") renderDashboard();
+  if (currentView === "cars") renderCars();
+}
+
+/* ---------- News carousel ---------- */
+function renderNewsDots() {
+  const dots = $("#news-dots");
+  dots.innerHTML = "";
+  newsItems.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "news-dot" + (i === newsIndex ? " on" : "");
+    b.setAttribute("aria-label", `Slayd ${i + 1}`);
+    b.addEventListener("click", () => {
+      newsIndex = i;
+      updateNewsSlide();
+    });
+    dots.appendChild(b);
+  });
+}
+
+function updateNewsSlide() {
+  const n = newsItems[newsIndex];
+  $("#news-slide").innerHTML = `<h3>${escapeHtml(n.title)}</h3><p>${escapeHtml(n.text)}</p>`;
+  renderNewsDots();
+}
+
+function startNews() {
+  clearInterval(newsTimer);
+  updateNewsSlide();
+  newsTimer = setInterval(() => {
+    newsIndex = (newsIndex + 1) % newsItems.length;
+    updateNewsSlide();
+  }, 5200);
+}
+
+/* ---------- Modal ---------- */
+function openModal() {
+  $("#modal-add").classList.remove("hidden");
+  fillCarSelects();
+  setModalTab("car");
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const local = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(
+    now.getMinutes()
+  )}`;
+  $("#form-income [name=date]").value = local;
+  $("#form-expense [name=date]").value = local;
+  const today = now.toISOString().slice(0, 10);
+  $("#form-car [name=buyDate]").value = today;
+}
+
+function closeModal() {
+  $("#modal-add").classList.add("hidden");
+  $("#form-car").reset();
+  $("#form-income").reset();
+  $("#form-expense").reset();
+  $all(".form-err").forEach((e) => e.classList.add("hidden"));
+}
+
+function setModalTab(tab) {
+  $all("#modal-tabs .tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === tab));
+  $("#form-car").classList.toggle("hidden", tab !== "car");
+  $("#form-income").classList.toggle("hidden", tab !== "income");
+  $("#form-expense").classList.toggle("hidden", tab !== "expense");
+}
+
+function fillCarSelects() {
+  const cars = getCars();
+  const opts = `<option value="">—</option>` + cars.map((c) => `<option value="${c.id}">${escapeHtml(c.model)} · ${escapeHtml(c.plate)}</option>`).join("");
+  $("#tx-car-select").innerHTML = opts;
+  $("#tx-car-select-2").innerHTML = opts;
+}
+
+function readFilesAsDataUrl(fileList) {
+  const files = [...fileList];
+  return Promise.all(
+    files.map(
+      (file) =>
+        new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.readAsDataURL(file);
+        })
+    )
+  );
+}
+
+/* ---------- Init events ---------- */
+function init() {
+  $all(".nav-item").forEach((b) => {
+    b.addEventListener("click", () => showView(b.dataset.view));
+  });
+
+  $("#fab-add").addEventListener("click", openModal);
+  $("#modal-close").addEventListener("click", closeModal);
+  $("#modal-add").addEventListener("click", (e) => {
+    if (e.target.id === "modal-add") closeModal();
+  });
+
+  $all("#modal-tabs .tab").forEach((t) => {
+    t.addEventListener("click", () => setModalTab(t.dataset.tab));
+  });
+
+  $("#btn-dash-search").addEventListener("click", () => {
+    showView("cars");
+    setTimeout(() => $("#car-q").focus(), 50);
+  });
+
+  $("#car-q").addEventListener("input", () => renderCars());
+  $all(".filter-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      carFilterStatus = b.dataset.status || "";
+      $all(".filter-btn").forEach((x) => x.classList.toggle("on", x === b));
+      renderCars();
+    });
+  });
+
+  $("#btn-detail-back").addEventListener("click", () => showView("cars"));
+
+  $("#btn-save-profile").addEventListener("click", () => {
+    saveJson(LS_PROFILE, {
+      name: $("#prof-name").value.trim(),
+      phone: $("#prof-phone").value.trim(),
+    });
+    alert("Sozlamalar saqlandi");
+  });
+
+  $("#btn-pdf").addEventListener("click", () => {
+    const err = $("#pdf-err");
+    err.classList.add("hidden");
+    try {
+      const { jsPDF } = window.jspdf;
+      if (!jsPDF) throw new Error("jsPDF yuklanmadi");
+      const st = computeStats();
+      const cars = getCars();
+      const txs = getTxs();
+      const sold = cars.filter((c) => c.status === "sold");
+      const prof = loadJson(LS_PROFILE, {});
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      let y = 48;
+      const m = 48;
+      const line = (txt, gap = 14) => {
+        doc.text(txt, m, y);
+        y += gap;
+      };
+      doc.setFontSize(18);
+      line("AvtoHisob — hisobot", 22);
+      doc.setFontSize(11);
+      line(`Sana: ${formatDateTime(new Date())}`, 16);
+      line(`Foydalanuvchi: ${prof.name || "—"}`, 16);
+      line(`Telefon: ${prof.phone || "—"}`, 20);
+      doc.setFontSize(12);
+      line("Yig‘ma ko‘rsatkichlar", 18);
+      doc.setFontSize(10);
+      line(`Jami sof foyda: ${formatUZS(st.totalProfit)}`, 14);
+      line(`Sotilgan mashinalar: ${st.soldCount}`, 14);
+      line(`Sotilmoqdagilar: ${st.sellingCount}`, 20);
+      doc.setFontSize(12);
+      line("Sotilgan mashinalar (qisqa)", 18);
+      doc.setFontSize(9);
+      sold.slice(0, 15).forEach((c) => {
+        const p = netProfitCar(c);
+        line(`${c.model} | ${c.plate} | Foyda: ${formatUZS(p)}`, 12);
+      });
+      doc.setFontSize(12);
+      line("So‘nggi operatsiyalar", 18);
+      doc.setFontSize(9);
+      [...txs]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 20)
+        .forEach((t) => {
+          line(
+            `${formatDateTime(t.date)} | ${t.type === "income" ? "Kirim" : "Chiqim"} | ${formatUZS(t.amount)} | ${t.description || ""}`,
+            12
+          );
+        });
+      doc.save(`avtohisob-hisobot-${Date.now()}.pdf`);
+    } catch (e) {
+      err.textContent = "PDF yaratib bo‘lmadi.";
+      err.classList.remove("hidden");
+    }
+  });
+
+  $("#form-car").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const er = $("#form-car-err");
+    er.classList.add("hidden");
+    try {
+      const fd = new FormData(e.target);
+      const files = e.target.querySelector('[name="images"]').files;
+      let images = [];
+      if (files?.length) images = await readFilesAsDataUrl(files);
+      const now = new Date().toISOString();
+      const car = {
+        id: uid(),
+        model: fd.get("model"),
+        plate: String(fd.get("plate")).toUpperCase(),
+        buyPrice: Number(fd.get("buyPrice")),
+        sellPrice: Number(fd.get("sellPrice")),
+        costs: Number(fd.get("costs")),
+        status: fd.get("status"),
+        images,
+        buyDate: fd.get("buyDate"),
+        sellDate: fd.get("sellDate") || null,
+        sellerPhone: fd.get("sellerPhone") || "",
+        buyerPhone: fd.get("buyerPhone") || "",
+        createdAt: now,
+        updatedAt: now,
+      };
+      if (car.status === "sold" && !car.sellDate) car.sellDate = now;
+      setCars([car, ...getCars()]);
+      closeModal();
+      flash();
+      showView("cars");
+    } catch {
+      er.textContent = "Xatolik";
+      er.classList.remove("hidden");
+    }
+  });
+
+  function submitTx(type, formId, errId) {
+    const form = $(formId);
+    const er = $(errId);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      er.classList.add("hidden");
+      const fd = new FormData(form);
+      const tx = {
+        id: uid(),
+        type,
+        amount: Number(fd.get("amount")),
+        date: new Date(fd.get("date")).toISOString(),
+        description: fd.get("description") || "",
+        carId: fd.get("carId") || null,
+        createdAt: new Date().toISOString(),
+      };
+      setTxs([tx, ...getTxs()]);
+      closeModal();
+      flash();
+    });
+  }
+
+  submitTx("income", "#form-income", "#form-inc-err");
+  submitTx("expense", "#form-expense", "#form-exp-err");
+
+  startNews();
+  showView("dashboard");
+}
+
+init();
+</script>
+  </body>
+</html>
